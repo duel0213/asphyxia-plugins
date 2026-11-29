@@ -22,7 +22,6 @@ export const gssysteminfo: EPR = async (info, data, send) => {
     case 32:
       result.arena_schedule.phase = K.ITEM("u8", 3);
       result.arena_schedule = Object.assign(result.arena_schedule, { season: K.ITEM("u8", 0) }); // arena season for online // 
-
     case 31:
       result.arena_schedule = Object.assign(result.arena_schedule, { rule_type: K.ITEM("u8", 0) }); // arena rule for online //
 
@@ -68,9 +67,9 @@ export const gssysteminfo: EPR = async (info, data, send) => {
     result = Object.assign(result, { music_open: [] });
 
     Object.keys(music_open).forEach(v => {
-      Object.keys(music_open[v]).forEach(m => {
-        if (Number(v) > version) return;
+      if (Number(v) > version) return;
 
+      Object.keys(music_open[v]).forEach(m => {
         result.music_open.push({
           music_id: K.ITEM("s32", Number(m)),
           kind: K.ITEM("s32", music_open[v][m].kind),
@@ -113,9 +112,9 @@ export const gssysteminfo: EPR = async (info, data, send) => {
       result = Object.assign(result, { leggendaria_open: [] });
 
       Object.keys(legg_open).forEach(v => {
-        Object.keys(legg_open[v]).forEach(m => {
-          if (Number(v) > version) return;
+        if (Number(v) > version) return;
 
+        Object.keys(legg_open[v]).forEach(m => {
           result.leggendaria_open.push({
             music_id: K.ITEM("s32", Number(m)),
             kind: K.ITEM("s32", legg_open[v][m].kind),
@@ -215,13 +214,13 @@ export const gssysteminfo: EPR = async (info, data, send) => {
         BPLBattleOpenPhase: K.ATTR({ val: String(2) }),
         VocaloidEvent: K.ATTR({ val: String(U.GetConfig("ss_cyber")) }),
         KrankAppendSeason: K.ATTR({ val: String(0) }),
-        the4thEvent: K.ATTR({ val: String(1)} ),
+        the4thEvent: K.ATTR({ val: String(1) }),
         beat: K.ATTR({ val: String(5293) }), // TODO:: Figure out what this value does //
         extraevent_2: {
           "@attr": {
             all_point_score: String(totalScorePoint),
             all_point_miss: String(totalMissPoint),
-            season: String(Number(U.GetConfig("ss_extraboss_season"))),
+            season: String(U.GetConfig("ss_extraboss_season")),
           },
           /* up to 32 entries
           info: K.ATTR({
@@ -238,7 +237,7 @@ export const gssysteminfo: EPR = async (info, data, send) => {
     case 34:
       result = Object.assign(result, {
         isNewSongAnother12OpenFlg: K.ATTR({ val: String(Number(U.GetConfig("NewSongAnother12"))) }),
-        OldBPLBattleOpenPhase: K.ATTR({ val: String(2) }),
+        OldBPLBattleOpenPhase: K.ATTR({ val: String(3) }),
       });
       break;
 

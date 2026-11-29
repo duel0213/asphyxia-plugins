@@ -1,5 +1,5 @@
 import { IDtoRef, GetVersion, OldMidToNewMid, NewMidToOldMid, ReftoProfile, ReftoPcdata, ClidToPlaySide, ReftoQPRO, NumArrayToString, OldMidToVerMid, GetModel, GetCommand, NumArrayToHex, LampOut, LampIn } from "../util";
-import { score, score_ns, score_top } from "../models/score";
+import { score, score_top } from "../models/score";
 import { profile } from "../models/profile";
 import { shop_data } from "../models/shop";
 import { tutorial } from "../models/tutorial";
@@ -46,13 +46,13 @@ export const musicgetrank: EPR = async (info, data, send) => {
   else cltype = Number($(data).attr().cltype);
 
   const music_data: any = (
-    await DB.Find(refid, {
+    await DB.Find<score>(refid, {
       collection: "score",
     })
   );
   let music_data_ns = null;
   if (saveNoSave) {
-    music_data_ns = await DB.Find(refid, {
+    music_data_ns = await DB.Find<score>(refid, {
       collection: "score_ns",
     })
   }
@@ -66,7 +66,7 @@ export const musicgetrank: EPR = async (info, data, send) => {
   ];
 
   let result = null;
-  let m = [], m_ns = [], top = [], b = [], b_ns = [], t = [];
+  let m = [], m_ns = [], top = [], top_ns = [], b = [], b_ns = [], t = [];
   let score_data: number[];
   let indices, mapValue, temp_mid = 0;
   let arrayType = version < 33 ? "s16" as const : "s32" as const;
@@ -238,7 +238,7 @@ export const musicgetrank: EPR = async (info, data, send) => {
     });
 
     if (saveNoSave) {
-      music_data_ns.forEach((res: score_ns) => {
+      music_data_ns.forEach((res: score) => {
         if (_.isNil(res.cArray)) throw new Error("[music.getrank] There is unsupported entry in Database");
 
         if (res.mid < 0) return; // HOW //
@@ -270,11 +270,11 @@ export const musicgetrank: EPR = async (info, data, send) => {
       });
 
       if (saveNoSave) {
-        const rival_score_ns = await DB.Find<score_ns>(String(rival_refids[i][1]),
+        const rival_score_ns = await DB.Find<score>(String(rival_refids[i][1]),
           { collection: "score_ns", }
         );
 
-        rival_score_ns.forEach((res: score_ns) => {
+        rival_score_ns.forEach((res: score) => {
           let mVersion = Math.floor(res.mid / 1000);
           if (mVersion > version) return;
 
@@ -288,7 +288,6 @@ export const musicgetrank: EPR = async (info, data, send) => {
       collection: "score_top",
       play_style: cltype,
     });
-
     if (score_top.length > 0) {
       if (version >= 27) {
         score_top.forEach((res) => {
@@ -333,6 +332,36 @@ export const musicgetrank: EPR = async (info, data, send) => {
       }
     }
 
+	if (saveNoSave) {
+      const score_top_ns = await DB.Find<score_top>({
+        collection: "score_top_ns",
+        play_style: cltype,
+      });
+      if (score_top_ns.length > 0) {
+        score_top_ns.forEach((res) => {
+          if (res.mid < 0) return;
+
+          let mVersion = Math.floor(res.mid / 1000);
+          if (mVersion > version) return;
+
+          for (let a = 0; a < res.clflgs.length; a++) {
+            res.clflgs[a] = LampOut(version, res.clflgs[a]);
+          }
+
+          top_ns.push({
+            "@attr": ({
+              name0: res.names[0],
+              name1: res.names[1],
+              name2: res.names[2],
+              name3: res.names[3],
+              name4: res.names[4],
+            }),
+            detail: K.ARRAY(arrayType, [res.mid, ...res.clflgs, ...res.scores])
+          });
+        });
+      }
+    }
+
     let result = {
       style: K.ATTR({ type: String(cltype) }),
       m,
@@ -344,6 +373,7 @@ export const musicgetrank: EPR = async (info, data, send) => {
       result = Object.assign(result, {
         m_ns,
         b_ns,
+        top_ns,
       });
     }
 
@@ -397,11 +427,11 @@ export const musicgetranksub: EPR = async (info, data, send) => {
       });
 
       if (saveNoSave) {
-        const rival_score_ns = await DB.Find<score_ns>(String(rival_refids[i][1]),
+        const rival_score_ns = await DB.Find<score>(String(rival_refids[i][1]),
           { collection: "score_ns", }
         );
 
-        rival_score_ns.forEach((res: score_ns) => {
+        rival_score_ns.forEach((res: score) => {
           for (let a = 0; a < indices.length; a++) {
             if (res.rArray[indices[a]] == -1) continue;
 
@@ -572,6 +602,9 @@ export const musicappoint: EPR = async (info, data, send) => {
   let mid = version < 13 ? Number(command[1]) : Number($(data).attr().mid);
   let clid = version < 13 ? Number(command[2]) : Number($(data).attr().clid);
 
+  const is_nosave = (version > 26 && Boolean(U.GetConfig("SaveNoSave")) && Boolean($(data).attr().is_nosave));
+  const score_db = is_nosave ? "score_ns" : "score";
+
   const mapping = version < 12 ? [2, 1, 3, 7, 6, 8] : [1, 2, 3, 6, 7, 8];
   if (version < 20) {
     mid = OldMidToNewMid(mid);
@@ -587,7 +620,7 @@ export const musicappoint: EPR = async (info, data, send) => {
   let music_data: score | null = null;
   if (!_.isNil(refid)) {
     music_data = await DB.FindOne<score>(refid, {
-      collection: "score",
+      collection: score_db,
       mid: mid,
       [clid]: { $exists: true },
     });
@@ -635,7 +668,7 @@ export const musicappoint: EPR = async (info, data, send) => {
         other_profile = await ReftoProfile(other_refid);
         other_pcdata = await ReftoPcdata(other_refid, version);
         other_musicdata = await DB.FindOne<score>(other_refid, {
-          collection: "score",
+          collection: score_db,
           mid: mid,
           [clid]: { $exists: true },
         });
@@ -645,7 +678,7 @@ export const musicappoint: EPR = async (info, data, send) => {
     case 2: // ALL, STORE TOP //
     case 10:
       other_musicdatas = await DB.Find<score>(null, {
-        collection: "score",
+        collection: score_db,
         mid: mid,
         [clid]: { $exists: true },
       });
@@ -659,7 +692,7 @@ export const musicappoint: EPR = async (info, data, send) => {
       if (rivals.length > 0) {
         for (const rival of rivals) {
           let rival_musicdata = await DB.FindOne<score>(rival.rival_refid, {
-            collection: "score",
+            collection: score_db,
             mid: mid,
             [clid]: { $exists: true },
           });
@@ -1401,7 +1434,7 @@ export const musicbreg: EPR = async (info, data, send) => {
 };
 
 export const musicnosave: EPR = async (info, data, send) => {
-  if (!U.GetConfig("SaveNoSave")) return send.deny();
+  if (!U.GetConfig("SaveNoSave")) return send.success();
 
   const version = GetVersion(info); // 27+ //
   if (version < 27) return send.deny();
@@ -1420,14 +1453,23 @@ export const musicnosave: EPR = async (info, data, send) => {
   const option = Number($(data).attr("music_play_log").option1);
   const option_2 = Number($(data).attr("music_play_log").option2);
   const rid = Number($(data).attr("music_play_log").dj_level);
-
   if (rid > -1) console.log(`[music.nosave] rank_id : ${rid}`);
+
+  const style = ClidToPlaySide(clid);
+  if (!Boolean(style)) return send.success();
+
   if (mid < 0) return send.deny();
   if (version == -1) return send.deny();
 
-  const music_data: score_ns | null = await DB.FindOne<score_ns>(refid, {
+  const music_data: score | null = await DB.FindOne<score>(refid, {
     collection: "score_ns",
     mid: mid,
+  });
+  const shop_data = await DB.FindOne<shop_data>({
+    collection: "shop_data",
+  });
+  const profile = await DB.FindOne<profile>(refid, {
+    collection: "profile",
   });
 
   let pgArray = Array<number>(10).fill(0); // PGREAT //
@@ -1482,7 +1524,7 @@ export const musicnosave: EPR = async (info, data, send) => {
 
   playTimeArray[clid] = Date.now();
 
-  await DB.Upsert<score_ns>(
+  await DB.Upsert<score>(
     refid,
     {
       collection: "score_ns",
@@ -1506,7 +1548,166 @@ export const musicnosave: EPR = async (info, data, send) => {
     }
   );
 
-  return send.success();
+  let shop_rank = -1, shop_rank_data = [];
+  let scores: any[][];
+  scores = (
+    await DB.Find(null, {
+      collection: "score_ns",
+      mid: mid,
+      cArray: { $exists: true },
+      esArray: { $exists: true },
+    })
+  ).map((r) => [r.esArray[clid], r.cArray[clid], r.__refid]);
+  scores.sort((a, b) => b[0] - a[0]);
+  shop_rank = scores.findIndex((a) => a[2] == refid);
+
+  scores = await Promise.all(
+    scores.map(async (r) => [
+      r[0],
+      r[1],
+      await ReftoProfile(r[2]),
+      await ReftoQPRO(r[2], version),
+      await ReftoPcdata(r[2], version),
+    ])
+  );
+
+  let crate = 0, frate = 0, hcrate = 0, ehcrate = 0;
+  let cflgs = 0, fcflgs = 0, hclfgs = 0, ehcflgs = 0;
+  scores.forEach((rankscore, index) => {
+    rankscore[1] = LampOut(version, rankscore[1]);
+    if (rankscore[1] > lamp.FAILED) cflgs += 1;
+    if (rankscore[1] > lamp.CLEAR) hclfgs += 1;
+    if (rankscore[1] > lamp.HARD_CLEAR) ehcflgs += 1;
+    if (rankscore[1] > lamp.EX_HARD_CLEAR) fcflgs += 1;
+
+    if (index == shop_rank) {
+      shop_rank_data.push(
+        K.ATTR({
+          iidx_id: String(rankscore[2][2]),
+          name: String(rankscore[2][0]),
+          opname: shop_data.opname,
+          rnum: String(index + 1),
+          score: String(rankscore[0]),
+          clflg: String(LampOut(version, rankscore[1])),
+          pid: String(rankscore[2][1]),
+          sgrade: String(rankscore[4][0]),
+          dgrade: String(rankscore[4][1]),
+          head: String(rankscore[3][1]),
+          hair: String(rankscore[3][0]),
+          face: String(rankscore[3][2]),
+          body: String(rankscore[3][3]),
+          hand: String(rankscore[3][4]),
+          back: String(rankscore[3][5]),
+          myFlg: String(1),
+          s_baron: String(0),
+          p_baron: String(0),
+          achieve: String(0),
+          update: String(update),
+        })
+      );
+    }
+    else if (rankscore[0] != 0 || rankscore[1] != 0) {
+      shop_rank_data.push(
+        K.ATTR({
+          iidx_id: String(rankscore[2][2]),
+          name: String(rankscore[2][0]),
+          opname: shop_data.opname,
+          rnum: String(index + 1),
+          score: String(rankscore[0]),
+          clflg: String(LampOut(version, rankscore[1])),
+          pid: String(rankscore[2][1]),
+          sgrade: String(rankscore[4][0]),
+          dgrade: String(rankscore[4][1]),
+          head: String(rankscore[3][1]),
+          hair: String(rankscore[3][0]),
+          face: String(rankscore[3][2]),
+          body: String(rankscore[3][3]),
+          hand: String(rankscore[3][4]),
+          back: String(rankscore[3][5]),
+          myFlg: String(0),
+          s_baron: String(0),
+          p_baron: String(0),
+          achieve: String(0),
+          update: String(0),
+        })
+      );
+    }
+  });
+
+  const score_top: any = await DB.FindOne(null, {
+    collection: "score_top_ns",
+    play_style: style,
+    mid: mid,
+  });
+
+  let top_names = Array<string>(5).fill("");
+  let top_scores = Array<number>(5).fill(-1);
+  let top_clflgs = Array<number>(5).fill(-1);
+  let tmp_clid = clid;
+  if (style == 1) tmp_clid -= 5;
+
+  if (_.isNil(score_top)) {
+    if (esArray[clid] > exscore) {
+      top_names[tmp_clid] = profile.name;
+      top_scores[tmp_clid] = esArray[clid];
+      top_clflgs[tmp_clid] = cArray[clid];
+    } else {
+      top_names[tmp_clid] = profile.name;
+      top_scores[tmp_clid] = exscore;
+      top_clflgs[tmp_clid] = cflg;
+    }
+  }
+  else {
+    top_names = score_top.names;
+    top_scores = score_top.scores;
+    top_clflgs = score_top.clflgs;
+
+    if (exscore > top_scores[tmp_clid]) {
+      top_names[tmp_clid] = profile.name;
+      top_scores[tmp_clid] = exscore;
+      top_clflgs[tmp_clid] = cflg;
+    }
+  }
+
+  await DB.Upsert(
+    {
+      collection: "score_top_ns",
+      play_style: style,
+      mid: mid,
+    },
+    {
+      $set: {
+        names: top_names,
+        scores: top_scores,
+        clflgs: top_clflgs,
+      }
+    }
+  );
+
+  crate = Math.round((cflgs / shop_rank_data.length) * 1000);
+  frate = Math.round((fcflgs / shop_rank_data.length) * 1000);
+  hcrate = Math.round((hclfgs / shop_rank_data.length) * 1000);
+  ehcrate = Math.round((ehcflgs / shop_rank_data.length) * 1000);
+
+  let result: any = {
+    "@attr": {
+      mid: String(mid),
+      clid: String(clid),
+      crate: String(crate),
+      frate: String(frate),
+      hrate: String(hcrate),
+      exhrate: String(ehcrate),
+      rankside: String(style),
+      bestScore: String(update),
+    },
+    ranklist: {
+      "@attr": { total_user_num: String(shop_rank_data.length) },
+      data: shop_rank_data,
+    },
+    shopdata: K.ATTR({ rank: String(shop_rank) }),
+  }
+
+  return send.object(result);
 }
 
 export const musiccrate: EPR = async (info, data, send) => {
@@ -1533,7 +1734,7 @@ export const musiccrate: EPR = async (info, data, send) => {
     ehcFlgs_ns: Record<number, number[]> = {},
     totalFlgs_ns: Record<number, number[]> = {};
   if (saveNoSave) {
-    scores_ns = await DB.Find<score_ns>(null, {
+    scores_ns = await DB.Find<score>(null, {
       collection: "score_ns",
     });
     scores_ns.forEach((res) => {

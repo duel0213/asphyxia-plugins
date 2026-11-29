@@ -1849,6 +1849,8 @@ export const pcget: EPR = async (info, data, send) => {
     const retry_ticket_sp = retry_ticket.filter((res) => res.play_side == 0);
     const retry_ticket_dp = retry_ticket.filter((res) => res.play_side == 1);
 
+    let fvoice = await DB.Find(refid, { collection: "fvoice", version: version });
+
     let result: any = {
       profile,
       pcdata,
@@ -1938,6 +1940,7 @@ export const pcget: EPR = async (info, data, send) => {
     switch (version) {
       case 34:
         result = Object.assign(result, {
+          fvoice,
           retry_ticket_sp,
           retry_ticket_dp,
         });
@@ -2231,6 +2234,7 @@ export const pcsave: EPR = async (info, data, send) => {
   const hasMusicFilter = !(_.isNil($(data).element("music_filter")));
   const hasBadgeData = !(_.isNil($(data).element("badge")));
   const hasActivityData = !(_.isNil($(data).element("activity_data")));
+  const hasVoiceData = !(_.isNil($(data).element("voice")));
 
   if (version < 13) {
     // attr[2] is unknown //
@@ -5501,6 +5505,23 @@ export const pcsave: EPR = async (info, data, send) => {
       custom.frame = frame;
       custom.cn_color = cn_color;
       custom.cn_size = cn_size;
+    }
+
+    if (hasVoiceData) {
+      $(data).element("voice").elements("fvoice").forEach((res) => {
+        DB.Upsert(
+          refid,
+          {
+            collection: "fvoice",
+            version,
+            voice_id: Number(res.attr().id),
+          },
+          {
+            $set: {
+              prev: Number(res.attr().prev),
+            },
+          });
+      });
     }
 
     if (isTDJ && hasTDJSkinData) {

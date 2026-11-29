@@ -117,8 +117,9 @@ IIDX34pc(status="0")
           ghost_gauge_data(__type="bin") #{a.ghost_gauge_data}
           is_special_result(__type="bool") #{a.is_special_result}
   djl_v(view_type=(custom.djl_v ? "0" : "2"))
-  //-voice
-    fvoice(id="" prev="") [loop]
+  voice
+    - for (let data of fvoice)
+      fvoice(id=data.id prev=data.prev)
   music_retry_sp
     - for (let a of retry_ticket_sp)
       ticket(ticket_id=a.ticket_id music_id=a.music_id class_id=a.class_id arrange_id=a.arrange_id arrange_id2=a.arrange_id2 option=a.option option2=a.option2 expire_date=a.expire_date)

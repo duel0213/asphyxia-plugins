@@ -73,7 +73,7 @@ function renderSelectedCustomizeOptions(version, values) {
   $("#bomb_size").val(values["custom"].bomb_size);
   $("#disable_hcn_color").prop("checked", values["custom"].disable_hcn_color);
   $("#first_note_preview").val(values["custom"].first_note_preview);
-  $("#djl_v").prop("checked", data["custom"].djl_v);
+  $("#djl_v").prop("checked", values["custom"].djl_v);
 
   if (values["custom"].note_size == undefined) $("#note_size").val(0);
   else $("#note_size").val(values["custom"].note_size);

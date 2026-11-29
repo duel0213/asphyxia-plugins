@@ -227,4 +227,3 @@ Changelogs
   - Added distinct identification colors for each difficulty on the WebUI score page (@COLV9)
   - Fixed DP difficulty labels on the WebUI score page (@COLV9)
   - Customization lists are no longer baked in pug file
-
