@@ -223,6 +223,7 @@ Changelogs
   - Added Initial support for ZINRAI
   - Added option for save score of nosave request
     - nosave scores will be send with `_ns` suffix
+    - DOUBLE BATTLE score, lamp, ghost support PoC https://github.com/duel0213/2dxtra
   - Added an SP/DP filter to the WebUI score page (@COLV9)
   - Added distinct identification colors for each difficulty on the WebUI score page (@COLV9)
   - Fixed DP difficulty labels on the WebUI score page (@COLV9)
