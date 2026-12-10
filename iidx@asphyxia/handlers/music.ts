@@ -1,4 +1,4 @@
-import { IDtoRef, GetVersion, OldMidToNewMid, NewMidToOldMid, ReftoProfile, ReftoPcdata, ClidToPlaySide, ReftoQPRO, NumArrayToString, OldMidToVerMid, GetModel, GetCommand, NumArrayToHex, LampOut, LampIn } from "../util";
+import { IDtoRef, GetVersion, OldMidToNewMid, NewMidToOldMid, ReftoProfile, ReftoPcdata, ClidToPlaySide, ReftoQPRO, NumArrayToString, OldMidToVerMid, GetModel, GetCommand, NumArrayToHex, LampOut, LampIn, GetRev } from "../util";
 import { score, score_top } from "../models/score";
 import { profile } from "../models/profile";
 import { shop_data } from "../models/shop";
@@ -33,7 +33,7 @@ export const musicmethod: EPR = async (info, data, send) => {
 export const musicgetrank: EPR = async (info, data, send) => {
   const version = GetVersion(info);
   const command = GetCommand(data);
-  const saveNoSave = (U.GetConfig("SaveNoSave") && version > 26);
+  const saveNoSave = (U.GetConfig("SaveNoSave") && GetRev(info) == 'E' && version > 26); // 2dxtra only (DOUBLE BATTLE) //
 
   let refid = null;
   if (version < 11) refid = command[1].split('|')[0];
@@ -392,7 +392,7 @@ export const musicgetrank: EPR = async (info, data, send) => {
 
 export const musicgetranksub: EPR = async (info, data, send) => {
   const version = GetVersion(info);
-  const saveNoSave = (U.GetConfig("SaveNoSave") && version > 26);
+  const saveNoSave = (U.GetConfig("SaveNoSave") && GetRev(info) == 'E' && version > 26); // 2dxtra only (DOUBLE BATTLE) //
 
   const cltype = Number($(data).attr().cltype); // 0 -> SP, 1 -> DP //
   const rival_refids = [
@@ -602,7 +602,7 @@ export const musicappoint: EPR = async (info, data, send) => {
   let mid = version < 13 ? Number(command[1]) : Number($(data).attr().mid);
   let clid = version < 13 ? Number(command[2]) : Number($(data).attr().clid);
 
-  const is_nosave = (version > 26 && Boolean(U.GetConfig("SaveNoSave")) && Boolean($(data).attr().is_nosave));
+  const is_nosave = (version > 26 && Boolean(U.GetConfig("SaveNoSave")) && GetRev(info) == 'E' && Boolean($(data).attr().is_nosave)); // 2dxtra only (DOUBLE BATTLE) //
   const score_db = is_nosave ? "score_ns" : "score";
 
   const mapping = version < 12 ? [2, 1, 3, 7, 6, 8] : [1, 2, 3, 6, 7, 8];
@@ -1435,6 +1435,8 @@ export const musicbreg: EPR = async (info, data, send) => {
 
 export const musicnosave: EPR = async (info, data, send) => {
   if (!U.GetConfig("SaveNoSave")) return send.success();
+  if (GetRev(info) != 'E') return send.success(); // 2dxtra only (DOUBLE BATTLE) //
+  if ($(data).attr().iidxtra_nosave === "1") return send.success(); // 2dxtra invalidated score //
 
   const version = GetVersion(info); // 27+ //
   if (version < 27) return send.deny();
@@ -1456,7 +1458,7 @@ export const musicnosave: EPR = async (info, data, send) => {
   if (rid > -1) console.log(`[music.nosave] rank_id : ${rid}`);
 
   const style = ClidToPlaySide(clid);
-  if (!Boolean(style)) return send.success();
+  if (!Boolean(style || 0)) return send.success();
 
   if (mid < 0) return send.deny();
   if (version == -1) return send.deny();
@@ -1713,7 +1715,7 @@ export const musicnosave: EPR = async (info, data, send) => {
 export const musiccrate: EPR = async (info, data, send) => {
   const version = GetVersion(info);
   const command = GetCommand(data);
-  const saveNoSave = (U.GetConfig("SaveNoSave") && version > 26);
+  const saveNoSave = (U.GetConfig("SaveNoSave") && GetRev(info) == 'E' && version > 26); // 2dxtra only (DOUBLE BATTLE) //
 
   const scores = await DB.Find<score>(null, {
     collection: "score",

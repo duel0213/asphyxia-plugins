@@ -216,7 +216,7 @@ export async function ReftoQPRO(refid: string, version: number) {
 
 export function GetVersion(info: EamuseInfo) {
   let version = -1;
-  switch (info.model.slice(0, 3)) {
+  switch (info.model.split(':')[0]) {
     case "C02": return 9;
     case "D01": return 10;
     case "E11": return 11;
@@ -238,7 +238,11 @@ export function GetVersion(info: EamuseInfo) {
 }
 
 export function GetModel(info: EamuseInfo) {
-  return info.model.slice(0, 3);
+  return info.model.split(':')[0];
+}
+
+export function GetRev(info: EamuseInfo) {
+  return info.model.split(':')[3];
 }
 
 export function GetCommand(data: any) {

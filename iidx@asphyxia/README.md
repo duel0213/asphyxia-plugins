@@ -1,6 +1,6 @@
 # beatmaniaIIDX
 
-Plugin Version: **STAGING [766052]**
+Plugin Version: **STAGING [518d27]**
 
 ---
 
