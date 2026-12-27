@@ -16,6 +16,7 @@ import { activity, activity_mybest } from "../models/activity";
 import { extra_boss } from "../models/extraboss";
 import { djtraining } from "../models/djtraining";
 import { lane_ticket, retry_ticket } from "../models/ticket";
+import { movieUploadUrl } from "./movie";
 
 export const pcmethod: EPR = async (info, data, send) => {
   const command = GetCommand(data);
@@ -285,7 +286,6 @@ export const pccommon: EPR = async (info, data, send) => {
         license: {
           string: K.ITEM("bin", Buffer.from([0x00])), // TODO:: figure out what this does (alloc size: 600) //
         },
-        movie_upload: K.ATTR({ url: String(U.GetConfig("MovieUpload")) }),
         boss: K.ATTR({ phase: String(U.GetConfig("bo_boss")) }),
         vip_pass_black: {},
         eisei: K.ATTR({ open: String(Number(U.GetConfig("Eisei"))) }),
@@ -311,7 +311,6 @@ export const pccommon: EPR = async (info, data, send) => {
         license: {
           string: K.ITEM("bin", Buffer.from([0x00])), // TODO:: figure out what this does (alloc size: 600) //
         },
-        movie_upload: K.ATTR({ url: String(U.GetConfig("MovieUpload")) }),
         boss: K.ATTR({ phase: String(1) }), // TODO:: verify //
         vip_pass_black: {},
         eisei: K.ATTR({ open: String(Number(U.GetConfig("Eisei"))) }), // TODO:: verify //
@@ -338,7 +337,6 @@ export const pccommon: EPR = async (info, data, send) => {
         license: {
           string: K.ITEM("bin", Buffer.from([0x00])), // TODO:: figure out what this does (alloc size: 600) //
         },
-        movie_upload: K.ATTR({ url: String(U.GetConfig("MovieUpload")) }),
         vip_pass_black: {},
         deller_bonus: K.ATTR({ open: String(1) }),
         common_evnet: K.ATTR({ flg: String(-1) }), // TODO:: figure out what this does //
@@ -359,7 +357,6 @@ export const pccommon: EPR = async (info, data, send) => {
         license: {
           string: K.ITEM("bin", Buffer.from([0x00])), // TODO:: figure out what this does (alloc size: 600) //
         },
-        movie_upload: K.ATTR({ url: String(U.GetConfig("MovieUpload")) }),
         vip_pass_black: {},
         deller_bonus: K.ATTR({ open: String(1) }),
         common_evnet: K.ATTR({ flg: String(-1) }),
@@ -381,7 +378,6 @@ export const pccommon: EPR = async (info, data, send) => {
         license: {
           string: K.ITEM("bin", Buffer.alloc(0)), // TODO:: figure out what this does (alloc size: 600) //
         },
-        movie_upload: K.ATTR({ url: String(U.GetConfig("MovieUpload")) }),
         vip_pass_black: {},
         deller_bonus: K.ATTR({ open: String(1) }),
         common_evnet: K.ATTR({ flg: String(-1) }),
@@ -403,7 +399,6 @@ export const pccommon: EPR = async (info, data, send) => {
         license: {
           string: K.ITEM("bin", Buffer.alloc(0)), // TODO:: figure out what this does (alloc size: 600) //
         },
-        movie_upload: K.ATTR({ url: String(U.GetConfig("MovieUpload")) }),
         vip_pass_black: {},
         deller_bonus: K.ATTR({ open: String(1) }),
         common_evnet: K.ATTR({ flg: String(-1) }),
@@ -426,7 +421,6 @@ export const pccommon: EPR = async (info, data, send) => {
         license: {
           string: K.ITEM("bin", Buffer.alloc(0)), // TODO:: figure out what this does (alloc size: 600) //
         },
-        movie_upload: K.ATTR({ url: String(U.GetConfig("MovieUpload")) }),
         vip_pass_black: {},
         deller_bonus: K.ATTR({ open: String(1) }),
         common_evnet: K.ATTR({ flg: String(-1) }),
@@ -447,6 +441,16 @@ export const pccommon: EPR = async (info, data, send) => {
 
     default:
       return send.deny();
+  }
+
+  if (version >= 28) {
+    const url = await movieUploadUrl();
+    if (url) {
+      result.movie_upload = K.ATTR({ url });
+    } else {
+      delete result.play_video;
+      delete result.movie_agreement;
+    }
   }
 
   let sendOption: EamuseSendOption = {};
