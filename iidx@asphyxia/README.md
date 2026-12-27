@@ -1,6 +1,6 @@
 # beatmaniaIIDX
 
-Plugin Version: **STAGING [9dada2]**
+Plugin Version: **STAGING [690cd2]**
 
 ---
 
@@ -226,5 +226,6 @@ Changelogs
     - DOUBLE BATTLE score, lamp, ghost support PoC https://github.com/duel0213/2dxtra
   - Added an SP/DP filter to the WebUI score page (@COLV9)
   - Added distinct identification colors for each difficulty on the WebUI score page (@COLV9)
+  - Added support for Play Record feature (@bicarus)
   - Fixed DP difficulty labels on the WebUI score page (@COLV9)
   - Customization lists are no longer baked in pug file

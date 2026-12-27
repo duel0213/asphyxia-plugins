@@ -17,6 +17,7 @@ export function register() {
   R.Contributor("duel0213");
   R.Contributor("anzuwork");
   R.Contributor("COLV9");
+  R.Contributor("bicarus");
 
   const gameCodes = ["C02", "D01", "E11", "ECO", "FDD", "GLD", "HDD", "I00", "JDJ", "JDZ", "KDZ", "LDJ"];
   gameCodes.forEach((res) => {
@@ -202,11 +203,17 @@ export function register() {
     default: false,
   });
   // BISTROVER ~ (common) //
+  R.Config("LocalPlayRecord", {
+    name: "Movie Upload (Local only)",
+    type: "boolean",
+    desc: "Clear Remote Movie Upload URL to use local recording. Game MUST be running on the same PC as Asphyxia.",
+    default: false,
+  });
   R.Config("MovieUpload", {
-    name: "Movie Upload URL",
+    name: "Movie Upload URL (Remote)",
     type: "string",
     desc: "API address for play video uploading feature (JSON)",
-    default: "http://localhost:4399/movie/"
+    default: ""
   });
   R.Config("Eisei", {
     name: "Eisei Grade Courses",
