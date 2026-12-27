@@ -1253,6 +1253,9 @@ export const pcget: EPR = async (info, data, send) => {
       sparkle_vocalo = null,
       sparkle_extra_boss = null,
       sparkle_extra_boss_play = [],
+      makimono_slasher = null,
+      makimono_slasher_phase = [],
+      makimono_slasher_makimono = [],
       event_1 = null,
       event_1s = null,
       evtArray = [], evtArray2 = [], evtArray3 = [],
@@ -1390,6 +1393,11 @@ export const pcget: EPR = async (info, data, send) => {
         sparkle_vocalo = await DB.FindOne(refid, { collection: "event_1", version: version, event_data: "sparkle_vocalo" });
         sparkle_extra_boss = await DB.FindOne(refid, { collection: "extra_boss", version: version });
         sparkle_extra_boss_play = await DB.Find(refid, { collection: "extra_boss_play", version: version });
+        break;
+      case 34:
+        makimono_slasher = await DB.FindOne(refid, { collection: "event_1", version: version, event_data: "makimono_slasher" });
+        makimono_slasher_phase = await DB.Find(refid, { collection: "event_1_sub", version: version, event_data: "makimono_slasher_phase" });
+        makimono_slasher_makimono = await DB.Find(refid, { collection: "event_1_sub", version: version, event_data: "makimono_slasher_makimono" });
         break;
 
       default:
@@ -1930,6 +1938,13 @@ export const pcget: EPR = async (info, data, send) => {
           sparkle_vocalo,
           sparkle_extra_boss,
           sparkle_extra_boss_play,
+        });
+        break;
+      case 34:
+        result = Object.assign(result, {
+          makimono_slasher,
+          makimono_slasher_phase,
+          makimono_slasher_makimono,
         });
         break;
 
@@ -4944,6 +4959,67 @@ export const pcsave: EPR = async (info, data, send) => {
                 $set: event_data,
               });
           });
+          break;
+
+        case 34:
+          pcdata.event_play_num += 1;
+          pcdata.event_last_select_id = Number($(data).attr("event_1").last_select_phase_id);
+
+          await DB.Upsert(
+            refid,
+            {
+              collection: "event_1",
+              version: version,
+              event_data: "makimono_slasher",
+            },
+            {
+              $set: {
+                daily_play_num: Number($(data).attr("event_1").daily_play_num),
+                dpet: Number($(data).attr("event_1").dpet),
+                bonusdan_num: Number($(data).attr("event_1").bonusdan_num),
+                bonus2pp_num: Number($(data).attr("event_1").bonus2pp_num),
+              },
+          });
+
+          $(data).element("event_1").elements("phase_data").forEach((res) => {
+            let phase_data = {
+              phase_id: res.attr().phase_id,
+              play_num: res.attr().play_num,
+              last_select_makimono_index: res.attr().last_select_makimono_index,
+              phase_prog: res.attr().phase_prog,
+            };
+
+            res.elements("phase_makimono_data").forEach((res) => {
+              DB.Upsert(
+                refid,
+                {
+                  collection: "event_1_sub",
+                  version: version,
+                  event_data: "makimono_slasher_makimono",
+                  phase_id: phase_data.phase_id,
+                  index: res.attr().index,
+                },
+                {
+                  $set: {
+                    power: res.attr().power,
+                    defeat_num: res.attr().defeat_num,
+                  },
+              });
+            });
+
+            DB.Upsert(
+              refid,
+              {
+                collection: "event_1_sub",
+                version: version,
+                event_data: "makimono_slasher_phase",
+                phase_id: phase_data.phase_id,
+              },
+              {
+                $set: phase_data,
+            });
+          });
+
           break;
 
         default:

@@ -42,9 +42,9 @@ IIDX34pc(status="0")
   vskin(__type="s32" __count="4") #{lm_custom.premium_skin} #{lm_custom.premium_bg} #{lm_custom.premium_bg_concent} #{lm_custom.entry_bg}
   vskin_customize_setting(entrybg_brightness=lm_custom.entry_bg_brightness subbg_brightness=lm_settings.brightness concentration_brightness=lm_settings.brightness_concent)
   qprodata(__type="u32" __count="6") #{custom.qpro_head} #{custom.qpro_hair} #{custom.qpro_face} #{custom.qpro_hand} #{custom.qpro_body} #{custom.qpro_back}
-  //-qproattendant0(__type="u32" __count="6") head hair face hand body back?
-  //-qproattendant1(__type="u32" __count="6") head hair face hand body back?
-  //-qproattendant2(__type="u32" __count="6") head hair face hand body back?
+  qproattendant0(__type="u32" __count="6") 0 1 2 3 4 5
+  qproattendant1(__type="u32" __count="6") 6 7 8 9 10 11
+  qproattendant2(__type="u32" __count="6") 12 13 14 15 16
   rlist
     - for (let rd of rArray)
       rival(spdp=rd.play_style id=rd.profile[2] id_str=rd.profile[3] djname=rd.profile[0] pid=rd.profile[1] sg=rd.pcdata[0] dg=rd.pcdata[1] sa=rd.pcdata[2] da=rd.pcdata[3])
@@ -73,8 +73,17 @@ IIDX34pc(status="0")
     default_chat
     other
       hide_shopname(__type="bool") 0
+  arena_data(play_num="2" play_num_dp="1" play_num_sp="1" prev_best_class_sp="19" prev_best_class_dp="19")
+    achieve_data(play_style="0" arena_class="19" rating_value="20" now_top_class_continuing="0" best_top_class_continuing="0" win_count="0" now_winning_streak_count="0" best_winning_streak_count="0" perfect_win_count="0" counterattack_num="0" mission_clear_num="0")
+    achieve_data(play_style="1" arena_class="19" rating_value="20" now_top_class_continuing="0" best_top_class_continuing="0" win_count="0" now_winning_streak_count="0" best_winning_streak_count="0" perfect_win_count="0" counterattack_num="0" mission_clear_num="0")
   pskin_customize_flg(skin_frame_flg="-1" skin_turntable_flg="-1" skin_bomb_flg="-1" skin_bgm_flg="-1" skin_lane_flg0="-1" skin_lane_flg1="-1" skin_lane_flg2="-1" skin_lane_flg3="-1" skin_lane_flg4="-1" skin_lane_flg5="-1" skin_lane_flg6="-1" skin_lane_flg7="-1" skin_notes_flg="-1" skin_fullcombo_flg="-1" skin_keybeam_flg="-1" skin_judgestring_flg="-1")
   vskin_customize_flg(skin_subicon_flg="-1" skin_subbg_flg0="-1" skin_subbg_flg1="-1" skin_subbg_flg2="-1" skin_entry_flg0="-1" skin_entry_flg1="-1")
+  if makimono_slasher != null
+    event_1(event_play_num=pcdata.event_play_num last_select_phase_id=pcdata.event_last_select_id daily_play_num=makimono_slasher.daily_play_num dpet=makimono_slasher.dpet bonusdan_num=makimono_slasher.bonusdan_num bonus2pp_num=makimono_slasher.bonus2pp_num bonusrival_num="573")
+      - for (let data of makimono_slasher_phase)
+        phase_data(phase_id=data.phase_id play_num=data.play_num last_select_makimono_index=data.last_select_makimono_index phase_prog=data.phase_prog)
+      - for (let data of makimono_slasher_makimono)
+        phase_makimono_data(phase_id=data.phase_id index=data.index power=data.power defeat_num=data.defeat_num)
   ultimate_mobile_link(music_list="-1")
     link_flag
   language_setting(language=profile.language)
@@ -84,6 +93,11 @@ IIDX34pc(status="0")
   world_tourism_secret_flg
     flg1(__type="s64" __count="3") -1 -1 -1  
     flg2(__type="s64" __count="3") -1 -1 -1
+  world_tourism
+    - for (let wd of wArray)
+      tour_data(tour_id=wd.tour_id progress=wd.progress)
+  world_tourism_setting
+    booster(__type="bool") 1
   badge
     - for (let b of bArray)
       badge_data(category_id=b.id badge_flg_id=b.flg_id badge_flg=b.flg)

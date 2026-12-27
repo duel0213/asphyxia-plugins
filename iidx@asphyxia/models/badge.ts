@@ -31,6 +31,9 @@ export const badgeVersionMap: Record<number | "default", Record<string, number |
   33: {
     event1: 3301,
   },
+  34: {
+    event1: 3401,
+  },
   "default": {}
 };
 

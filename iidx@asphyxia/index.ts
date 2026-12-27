@@ -643,4 +643,12 @@ export function register() {
     type: "integer",
     default: 2,
   });
+
+  // ZINRAI //
+  R.Config("zr_event1", {
+    name: "MAKIMONO SLASHER",
+    desc: "MAKIMONO SLASHER Phase",
+    type: "integer",
+    default: 1,
+  });
 }

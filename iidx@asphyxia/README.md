@@ -1,6 +1,6 @@
 # beatmaniaIIDX
 
-Plugin Version: **STAGING [518d27]**
+Plugin Version: **STAGING [9dada2]**
 
 ---
 
@@ -30,7 +30,7 @@ Supported Versions
   - beatmaniaIIDX 31 EPOLIS (2024082600)
   - beatmaniaIIDX 32 Pinky Crush (2025082500)
   - beatmaniaIIDX 33 Sparkle Shower (2026081900)
-  - beatmaniaIIDX 34 ZINRAI (2026091600)
+  - beatmaniaIIDX 34 ZINRAI (2026112400)
 
 ---
 

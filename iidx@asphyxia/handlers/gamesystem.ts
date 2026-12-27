@@ -236,8 +236,10 @@ export const gssysteminfo: EPR = async (info, data, send) => {
       break;
     case 34:
       result = Object.assign(result, {
+        Event1Phase: K.ATTR({ val: String(U.GetConfig("zr_event1")) }),
         isNewSongAnother12OpenFlg: K.ATTR({ val: String(Number(U.GetConfig("NewSongAnother12"))) }),
-        OldBPLBattleOpenPhase: K.ATTR({ val: String(3) }),
+        WorldTourismOpenList: K.ATTR({ val: String(-1) }),
+        BPLBattleOpenPhase: K.ATTR({ val: String(3) }),
       });
       break;
 
