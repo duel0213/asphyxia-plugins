@@ -1,8 +1,8 @@
-import { existsSync } from "fs";
-import { mkdir, open, rename, rm } from "fs/promises";
+import { createWriteStream, existsSync } from "fs";
+import { mkdir, rename, rm } from "fs/promises";
 import { createServer, IncomingMessage, ServerResponse } from "http";
 import { join } from "path";
-import { pipeline } from "stream/promises";
+import { pipeline } from "stream";
 
 const localHost = "127.0.0.1";
 const uploadPath = "/movie-upload";
@@ -29,7 +29,8 @@ export const movieUploadUrl = async (): Promise<string | undefined> => {
 
 function startMovieServer(): Promise<string> {
   return new Promise((resolve, reject) => {
-    const server = createServer(handleMovieRequest);
+    const server = createServer();
+    server.on("request", handleMovieRequest);
 
     server.on("error", (err) => {
       localMovieUrl = undefined;
@@ -106,10 +107,16 @@ async function saveMovie(req: IncomingMessage, res: ServerResponse) {
 
   try {
     await mkdir(recordingsDir, { recursive: true });
-    const file = await open(partialPath, "wx");
-    ownsPartial = true;
-    const output = file.createWriteStream();
-    await pipeline(req, output);
+    const output = createWriteStream(partialPath, { flags: "wx" });
+    output.once("open", () => {
+      ownsPartial = true;
+    });
+    await new Promise<void>((resolve, reject) => {
+      pipeline(req, output, (err) => {
+        if (err) reject(err);
+        else resolve();
+      });
+    });
 
     if (output.bytesWritten === 0) {
       throw new Error("Empty IIDX Play Record upload");
